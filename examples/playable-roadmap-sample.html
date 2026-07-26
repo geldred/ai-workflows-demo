@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Playable Roadmap — Embedded Business Payments (illustrative sample)</title>
+<style>
+  :root{
+    --paper:#FFFFFF; --surface:#FFFFFF; --sunk:#F7F6F3;
+    --ink:#1A1917; --muted:#63605A; --line:#E7E4DE;
+    --accent:#46527F; --accent-soft:#EEF0F7;
+    --sage:#4F7D64; --sage-soft:#EAF2EC;
+    --clay:#A9634B; --clay-soft:#F8EDE7;
+    --radius:14px;
+    --serif:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  :root[data-theme="dark"]{
+    --paper:#141310; --surface:#1C1A16; --sunk:#1A1814;
+    --ink:#F3F0EA; --muted:#A8A096; --line:#2F2A23;
+    --accent:#9AA6DC; --accent-soft:#20232F;
+    --sage:#86BC9C; --sage-soft:#18211B;
+    --clay:#D9A088; --clay-soft:#261E19;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --paper:#141310; --surface:#1C1A16; --sunk:#1A1814;
+    --ink:#F3F0EA; --muted:#A8A096; --line:#2F2A23;
+    --accent:#9AA6DC; --accent-soft:#20232F;
+    --sage:#86BC9C; --sage-soft:#18211B;
+    --clay:#D9A088; --clay-soft:#261E19;
+  }}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:38px 26px 64px}
+
+  header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+  .eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  h1{font-family:var(--serif);font-size:34px;font-weight:600;letter-spacing:-.01em;margin:8px 0 6px;line-height:1.15}
+  .sub{color:var(--muted);font-size:14.5px;max-width:62ch}
+  .theme{border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    border-radius:999px;padding:7px 14px;font-size:12.5px;cursor:pointer;font-family:inherit}
+  .theme:hover{color:var(--ink)}
+
+  .northstar{margin:22px 0 0;padding:14px 18px;background:var(--accent-soft);
+    border-radius:12px;font-size:14px}
+  .northstar b{font-family:var(--serif);font-style:italic;font-weight:600}
+
+  .stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 0}
+  @media (max-width:760px){.stepper{grid-template-columns:1fr}}
+  .step{text-align:left;background:transparent;border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;cursor:pointer;transition:.16s;font-family:inherit;color:inherit;
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+  .step:hover{border-color:var(--muted)}
+  .step .n{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .step .t{font-family:var(--serif);font-size:18px;font-weight:600;margin-top:3px}
+  .step .d{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .step[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent)}
+  .step[aria-selected="true"] .n{color:var(--accent)}
+  .rail{height:3px;background:var(--line);border-radius:999px;overflow:hidden;margin:16px 0 26px}
+  .rail > i{display:block;height:100%;background:var(--accent);width:33.33%;transition:width .4s cubic-bezier(.4,0,.2,1)}
+
+  .split{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:start}
+  @media (max-width:880px){.split{grid-template-columns:1fr}}
+  .panel h2{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);
+    margin:0 0 14px;font-weight:700}
+  .thesis{font-family:var(--serif);font-size:21px;font-weight:600;line-height:1.35;margin:0 0 16px;letter-spacing:-.01em}
+  .lead{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);
+    font-weight:700;margin:22px 0 7px}
+  .body{font-size:14.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted)}
+  .chip.new{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
+  .value{font-size:14.5px}
+  .metric{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:12.5px;
+    color:var(--sage);background:var(--sage-soft);border-radius:8px;padding:6px 11px}
+  .controls{margin-top:16px;padding:12px 15px;background:var(--clay-soft);
+    border-radius:10px;font-size:13px;color:var(--ink)}
+  .controls b{color:var(--clay)}
+
+  /* phone */
+  .phonewrap{display:flex;flex-direction:column;align-items:center}
+  .phone{width:300px;background:#141414;border-radius:38px;padding:9px;
+    box-shadow:0 4px 14px rgba(34,31,27,.10),0 20px 50px rgba(34,31,27,.14)}
+  :root[data-theme="dark"] .phone{box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .screen{background:var(--sunk);border-radius:30px;overflow:hidden;height:600px;display:flex;flex-direction:column}
+  .status{display:flex;justify-content:space-between;align-items:center;padding:11px 20px 4px;
+    font-size:11.5px;font-weight:600;color:var(--ink)}
+  .island{position:relative;height:22px;display:flex;justify-content:center}
+  .island:after{content:"";width:80px;height:22px;background:#141414;border-radius:0 0 14px 14px;margin-top:-11px}
+  .appbar{padding:6px 18px 12px;border-bottom:1px solid var(--line)}
+  .appbar .biz{font-family:var(--serif);font-size:17px;font-weight:600}
+  .appbar .tag{font-size:11.5px;color:var(--muted)}
+  .app{padding:16px 18px;overflow-y:auto;flex:1}
+  .sect{font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;color:var(--muted);font-weight:700;margin:0 0 8px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:11px}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .amt{font-family:var(--serif);font-size:25px;font-weight:600;letter-spacing:-.01em}
+  .sm{font-size:12px;color:var(--muted)}
+  .pill{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;letter-spacing:.02em;white-space:nowrap}
+  .pill.wait{background:var(--clay-soft);color:var(--clay)}
+  .pill.ok{background:var(--sage-soft);color:var(--sage)}
+  .pill.auto{background:var(--accent-soft);color:var(--accent)}
+  .btn{width:100%;border:none;border-radius:11px;padding:12px;font-size:13.5px;font-weight:600;
+    cursor:pointer;font-family:inherit;background:var(--accent);color:#fff;margin-top:4px}
+  .btn.sec{background:transparent;border:1px solid var(--line);color:var(--ink)}
+  .toggle{width:42px;height:25px;border-radius:999px;background:var(--line);position:relative;
+    cursor:pointer;border:none;transition:.2s;flex-shrink:0}
+  .toggle:after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;
+    background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+  .toggle[data-on="1"]{background:var(--sage)}
+  .toggle[data-on="1"]:after{left:20px}
+  .fade{animation:fade .28s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .hint{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:16px;text-align:center;max-width:300px}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--muted);text-align:center}
+  kbd{border:1px solid var(--line);border-radius:5px;padding:1px 6px;font-size:11px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">The Playable Roadmap · illustrative sample</div>
+      <h1>Embedded business payments</h1>
+      <div class="sub">Start with one card payment. End with a business running more of its money inside the software it already uses. Click a stage or use <kbd>←</kbd> <kbd>→</kbd>. Strategy and product change together, so the team can discuss one concrete version at a time.</div>
+    </div>
+    <button class="theme" id="themeBtn">◐ Theme</button>
+  </header>
+
+  <div class="northstar">One rule holds across every stage: <b>the business stays in the software it already uses.</b></div>
+
+  <div class="stepper" id="stepper" role="tablist" aria-label="Roadmap stages"></div>
+  <div class="rail"><i id="bar"></i></div>
+
+  <div class="split">
+    <section class="panel" aria-live="polite">
+      <h2>Strategy</h2>
+      <p class="thesis" id="thesis"></p>
+      <div class="lead">What changes</div>
+      <div class="body" id="changes"></div>
+      <div class="lead">Capabilities <span style="text-transform:none;letter-spacing:0;font-weight:400">(new in colour)</span></div>
+      <div class="chips" id="caps"></div>
+      <div class="lead">Customer value</div>
+      <div class="value" id="value"></div>
+      <div class="metric" id="metric"></div>
+      <div class="controls" id="controls"></div>
+    </section>
+
+    <section class="panel phonewrap">
+      <h2 style="align-self:flex-start">Product</h2>
+      <div class="phone">
+        <div class="screen">
+          <div class="island"></div>
+          <div class="status"><span>9:41</span><span>￭￭￭ ⌁</span></div>
+          <div class="appbar">
+            <div class="biz">Northside HVAC</div>
+            <div class="tag" id="apptag"></div>
+          </div>
+          <div class="app" id="app"></div>
+        </div>
+      </div>
+      <div class="hint" id="hint"></div>
+    </section>
+  </div>
+
+  <footer>One HTML file · works offline · no external requests · illustrative content.</footer>
+</div>
+
+<script>
+const STAGES = [
+  {
+    name:"Crawl", tag:"Accept a payment",
+    thesis:"The business takes a card payment without leaving the software it already uses.",
+    changes:"The business sends a payment link from the invoice it already uses. One person sends it; one customer pays it. This stage proves the payment can move without a new workflow.",
+    caps:["Card acceptance","Lightweight merchant onboarding (KYC)","Settlement reporting"],
+    value:"Payment arrives in about two days instead of weeks. The business keeps its current workflow.",
+    metric:"Days sales outstanding ↓ · % invoices paid digitally ↑",
+    controls:"<b>Controls:</b> funds settle to the business's existing bank account. We hold no balance and take no credit risk yet.",
+    app:{tag:"Invoices",html:`
+      <div class="sect">Open invoice</div>
+      <div class="card">
+        <div class="row"><span class="sm">#1042 · Ridgeway Property Mgmt</span><span class="pill wait" id="st">Awaiting</span></div>
+        <div class="amt" style="margin:8px 0 2px">$2,450.00</div>
+        <div class="sm">Due in 14 days · sent by mail</div>
+        <div class="divider"></div>
+        <button class="btn" id="a1">Request payment by link</button>
+      </div>
+      <div id="after"></div>`},
+    wire(){
+      document.getElementById("a1").onclick = ()=>{
+        document.getElementById("st").textContent = "Paid";
+        document.getElementById("st").className = "pill ok";
+        document.getElementById("after").innerHTML =
+          `<div class="card fade"><div class="row"><span class="sm">Payment received</span><span class="pill ok">Card ···4417</span></div>
+           <div class="row" style="margin-top:8px"><span class="sm">Settles to your bank</span><b class="sm" style="color:var(--ink)">in 2 days</b></div></div>`;
+        document.getElementById("a1").remove();
+      };
+    }
+  },
+  {
+    name:"Walk", tag:"Payment as a background process",
+    thesis:"Saved payment methods, automatic invoices, and on-demand payouts make collection routine.",
+    changes:"Customers save a payment method and recurring invoices charge automatically. The business chooses next-day payout or pays for instant delivery.",
+    caps:["Tokenized payment methods (vaulting)","Ledger &amp; payouts engine","Full underwriting &amp; KYC","Dispute and chargeback handling"],
+    value:"Cash is more predictable. Staff touch fewer invoices, spend less time collecting, and can pay for faster access to funds.",
+    metric:"DSO ↓↓ · Autopay attach rate ↑ · Instant payout take-rate",
+    controls:"<b>Controls:</b> full KYC and underwriting before we hold or move funds. Disputes and chargebacks handled end to end.",
+    app:{tag:"Payments · automatic",html:`
+      <div class="sect">This month</div>
+      <div class="card">
+        <div class="row"><span class="sm">#1188 · Ridgeway Property Mgmt</span><span class="pill auto">Autopay</span></div>
+        <div class="amt" style="margin:8px 0 2px">$2,450.00</div>
+        <div class="row"><span class="sm">Charged automatically · card ···4417</span><span class="pill ok">Paid</span></div>
+      </div>
+      <div class="sect" style="margin-top:16px">Payout</div>
+      <div class="card">
+        <div class="row"><div><div style="font-size:13.5px;font-weight:600">Instant payout</div>
+          <div class="sm" id="eta">Arrives Thursday · free</div></div>
+          <button class="toggle" id="tg" data-on="0" aria-label="Instant payout"></button></div>
+      </div>
+      <div class="card"><div class="row"><span class="sm">Recurring · monthly</span><span class="pill auto">3 customers on file</span></div></div>`},
+    wire(){
+      const t=document.getElementById("tg"), e=document.getElementById("eta");
+      t.onclick=()=>{ const on=t.dataset.on==="1"; t.dataset.on=on?"0":"1";
+        e.textContent = on ? "Arrives Thursday · free" : "Arrives in seconds · 1.5% fee";
+        e.className="sm fade"; };
+    }
+  },
+  {
+    name:"Run", tag:"Run the money here",
+    thesis:"The business manages its balance, credit, and spending inside the platform.",
+    changes:"The platform holds a balance, prices working capital from payment history, issues a spend card, and reconciles transactions to the books.",
+    caps:["Balance &amp; ledger accounts","Underwriting from platform data","Card issuing","Accounting reconciliation","Ongoing risk monitoring"],
+    value:"The platform earns from capital and card use as well as payments. The business needs fewer separate money tools.",
+    metric:"Revenue per business ↑↑ · Capital attach rate · Balance retention",
+    controls:"<b>Controls:</b> regulated money movement — bank and lending partners of record, ongoing risk monitoring, and plain-language disclosures on every credit offer.",
+    app:{tag:"Money",html:`
+      <div class="sect">Balance</div>
+      <div class="card">
+        <div class="amt">$18,240.00</div>
+        <div class="sm">Available now · earning 3.8% APY</div>
+      </div>
+      <div class="sect" style="margin-top:16px">Working capital</div>
+      <div class="card">
+        <div class="row"><span style="font-size:13.5px;font-weight:600">$25,000 available</span><span class="pill ok">No application</span></div>
+        <div class="sm" style="margin-top:5px">Priced on 14 months of payments through your platform.</div>
+        <button class="btn sec" id="offer" style="margin-top:10px">Review offer</button>
+        <div id="terms"></div>
+      </div>
+      <div class="card"><div class="row"><span class="sm">Spend card ···9002</span><span class="pill auto">$3,120 this month</span></div></div>
+      <div class="card"><div class="row"><span class="sm">Reconciled to accounting</span><span class="pill ok">Automatic</span></div></div>`},
+    wire(){
+      document.getElementById("offer").onclick=(e)=>{
+        document.getElementById("terms").innerHTML =
+          `<div class="fade" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+            <div class="row"><span class="sm">Repayment</span><b class="sm" style="color:var(--ink)">8% of daily card volume</b></div>
+            <div class="row" style="margin-top:5px"><span class="sm">Total fee</span><b class="sm" style="color:var(--ink)">$1,250 fixed</b></div>
+            <div class="row" style="margin-top:5px"><span class="sm">Funds arrive</span><b class="sm" style="color:var(--ink)">today</b></div>
+          </div>`;
+        e.target.remove();
+      };
+    }
+  }
+];
+
+let idx = 0;
+const $ = s => document.querySelector(s);
+
+function render(){
+  const s = STAGES[idx];
+  $("#stepper").innerHTML = STAGES.map((st,i)=>`
+    <button class="step" role="tab" aria-selected="${i===idx}" data-i="${i}">
+      <div class="n">Stage ${i+1} · ${st.name}</div>
+      <div class="t">${st.tag}</div>
+      <div class="d">${st.thesis.slice(0,52)}…</div>
+    </button>`).join("");
+  $("#bar").style.width = ((idx+1)/STAGES.length*100)+"%";
+
+  $("#thesis").textContent = s.thesis;
+  $("#changes").textContent = s.changes;
+
+  // capabilities stack: everything up to this stage, with new items marked
+  let chips = "";
+  STAGES.forEach((st,i)=>{ if(i<=idx) st.caps.forEach(c=>{
+    chips += `<span class="chip ${i===idx?'new':''}">${i===idx?'+ ':''}${c}</span>`; }); });
+  $("#caps").innerHTML = chips;
+
+  $("#value").textContent = s.value;
+  $("#metric").textContent = s.metric;
+  $("#controls").innerHTML = s.controls;
+
+  $("#apptag").textContent = s.app.tag;
+  $("#app").innerHTML = s.app.html;
+  $("#app").classList.remove("fade"); void $("#app").offsetWidth; $("#app").classList.add("fade");
+  s.wire();
+  $("#hint").textContent = ["Try it: request the payment.","Try it: flip instant payout on.","Try it: review the capital offer."][idx];
+}
+
+document.addEventListener("click", e=>{
+  const st = e.target.closest(".step");
+  if(st){ idx = +st.dataset.i; render(); }
+});
+document.addEventListener("keydown", e=>{
+  if(e.key==="ArrowRight"){ idx=Math.min(idx+1,STAGES.length-1); render(); }
+  if(e.key==="ArrowLeft"){ idx=Math.max(idx-1,0); render(); }
+});
+$("#themeBtn").onclick = ()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur==="dark"?"light":"dark");
+};
+render();
+</script>
+</body>
+</html>

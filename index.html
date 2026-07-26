@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AI at Work — a better product operating loop</title>
+<meta name="description" content="Three linked AI workflows that improve product judgment, cross-functional alignment, and learning from delivery.">
+<style>
+  :root{
+    --paper:#FFFFFF; --surface:#FFFFFF; --sunk:#F7F6F3;
+    --ink:#1A1917; --muted:#63605A; --faint:#8C887F; --line:#E7E4DE;
+    --accent:#46527F; --accent-soft:#EEF0F7;
+    --sage:#4F7D64; --sage-soft:#EAF2EC;
+    --clay:#A9634B; --clay-soft:#F8EDE7;
+    --serif:ui-serif,Georgia,"Iowan Old Style","Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  :root[data-theme="dark"]{
+    --paper:#141310; --surface:#1C1A16; --sunk:#1A1814;
+    --ink:#F3F0EA; --muted:#A8A096; --faint:#867E74; --line:#2F2A23;
+    --accent:#9AA6DC; --accent-soft:#20232F;
+    --sage:#86BC9C; --sage-soft:#18211B;
+    --clay:#D9A088; --clay-soft:#261E19;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --paper:#141310; --surface:#1C1A16; --sunk:#1A1814;
+    --ink:#F3F0EA; --muted:#A8A096; --faint:#867E74; --line:#2F2A23;
+    --accent:#9AA6DC; --accent-soft:#20232F;
+    --sage:#86BC9C; --sage-soft:#18211B;
+    --clay:#D9A088; --clay-soft:#261E19;
+  }}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);
+    font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .wrap{max-width:820px;margin:0 auto;padding:0 26px}
+
+  .bar{border-bottom:1px solid var(--line);position:sticky;top:0;z-index:9;
+    background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px)}
+  .bar .wrap{display:flex;align-items:center;justify-content:space-between;height:54px}
+  .mark{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:-.01em}
+  .nav{display:flex;gap:18px;align-items:center;font-size:13.5px}
+  .nav a{color:var(--muted);text-decoration:none}
+  .nav a:hover{color:var(--ink)}
+  .theme{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;
+    padding:5px 11px;font-size:12.5px;cursor:pointer;font-family:inherit;line-height:1.4}
+  .theme:hover{color:var(--ink)}
+
+  .hero{padding:64px 0 32px}
+  .eyebrow{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);font-weight:600}
+  h1{font-family:var(--serif);font-size:46px;line-height:1.08;letter-spacing:-.022em;font-weight:600;margin:16px 0 18px}
+  @media (max-width:640px){h1{font-size:34px}}
+  .lede{font-size:18px;color:var(--muted);max-width:60ch}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:700px){.tabs{grid-template-columns:1fr}}
+  .tab{text-align:left;background:transparent;border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;cursor:pointer;font-family:inherit;color:inherit;transition:.15s;
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+  .tab:hover{border-color:var(--muted)}
+  .tab .n{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;color:var(--faint)}
+  .tab .t{font-family:var(--serif);font-size:18px;font-weight:600;margin-top:4px;letter-spacing:-.01em;line-height:1.25}
+  .tab .d{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+  .tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft)}
+  .tab[aria-selected="true"] .n{color:var(--accent)}
+  .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .loop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0 0;
+    padding:13px 2px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    color:var(--muted);font-size:13px}
+  .loop span{font-weight:600;color:var(--ink)}
+  .loop i{font-style:normal;color:var(--faint)}
+  @media (max-width:700px){.loop{align-items:flex-start;flex-direction:column;gap:5px}.loop i{display:none}}
+
+  .panel[hidden]{display:none}
+  .panel{padding:38px 0 0;animation:in .28s ease}
+  @keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .alt{font-size:14px;color:var(--faint);margin:0 0 18px}
+  .what{font-size:17px;max-width:64ch;margin:0}
+  .workshare{display:grid;grid-template-columns:1fr 1fr;margin-top:22px;border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line)}
+  .workshare div{padding:13px 18px 14px 0}
+  .workshare div + div{padding-left:18px;border-left:1px solid var(--line)}
+  .workshare b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;
+    color:var(--faint);margin-bottom:4px}
+  .workshare span{font-size:14px;line-height:1.5}
+  @media (max-width:620px){.workshare{grid-template-columns:1fr}.workshare div + div{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+  h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.13em;color:var(--faint);
+    font-weight:700;margin:36px 0 12px}
+  ol.phases{margin:0;padding-left:22px;font-size:15px}
+  ol.phases li{margin:7px 0;padding-left:3px}
+  ol.phases b{font-weight:600}
+  .phase-note{font-size:14px;line-height:1.55;color:var(--muted);margin:-4px 0 12px;max-width:66ch}
+
+  .io{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+  .io + .io{margin-top:13px}
+  .cap{font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;font-weight:700;
+    padding:10px 15px;border-bottom:1px solid var(--line);color:var(--faint);background:var(--sunk)}
+  pre{margin:0;padding:15px;font-family:var(--mono);font-size:12.5px;line-height:1.6;
+    white-space:pre-wrap;overflow-x:auto}
+  .qa{padding:15px;font-size:14.5px}
+  .qa p{margin:0 0 9px;padding-left:18px;position:relative}
+  .qa p:last-child{margin-bottom:0}
+  .qa p:before{content:"?";position:absolute;left:0;color:var(--accent);font-weight:700}
+
+  /* under-the-hood sidebar */
+  .hood{margin:28px 0 0;border:1px solid var(--line);border-radius:14px;background:var(--sunk);
+    padding:0;overflow:hidden}
+  .hood summary{cursor:pointer;list-style:none;padding:17px 22px;display:flex;align-items:center;
+    justify-content:space-between;gap:14px;font-size:14px;font-weight:600}
+  .hood summary::-webkit-details-marker{display:none}
+  .hood summary:after{content:"+";color:var(--accent);font-size:20px;font-weight:400;line-height:1}
+  .hood[open] summary:after{content:"−"}
+  .hood-inner{padding:22px 26px 24px;border-top:1px solid var(--line)}
+  .hood-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--clay);font-weight:700}
+  .hood h4{font-family:var(--serif);font-size:23px;font-weight:600;letter-spacing:-.015em;
+    margin:8px 0 10px;line-height:1.25}
+  .hood p{font-size:15px;margin:0 0 4px;color:var(--ink)}
+  .hood p.sub{color:var(--muted);font-size:14.5px}
+  .pipe{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:20px 0 4px}
+  .pipe span{font-family:var(--mono);font-size:11px;background:var(--surface);border:1px solid var(--line);
+    border-radius:7px;padding:6px 9px;white-space:nowrap}
+  .pipe span.hot{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .pipe i{color:var(--faint);font-style:normal;font-size:12px}
+  .hgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  @media (max-width:640px){.hgrid{grid-template-columns:1fr}}
+  .hcard{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:14px 15px}
+  .hcard b{display:block;font-size:13.5px;margin-bottom:4px}
+  .hcard span{font-size:13px;color:var(--muted);display:block}
+  .hcard .tagm{font-family:var(--mono);font-size:10.5px;color:var(--accent);letter-spacing:.06em}
+  .bars{margin-top:18px}
+  .bar-row{display:grid;grid-template-columns:120px 1fr 46px;align-items:center;gap:10px;margin-bottom:5px}
+  .bar-row .lb{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .bar-row .tr{background:var(--line);border-radius:999px;height:7px;overflow:hidden}
+  .bar-row .fl{display:block;height:100%;background:var(--accent);border-radius:999px}
+  .bar-row .vv{font-family:var(--mono);font-size:11px;color:var(--faint);text-align:right}
+.lennylogo{background-image:url(data:image/png;base64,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);background-size:contain;background-repeat:no-repeat;background-position:center;display:inline-block;flex-shrink:0}
+  .src{margin-top:18px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);
+    border-left:3px solid #F08C1E;border-radius:0 11px 11px 0;font-size:13.5px;color:var(--muted);
+    display:flex;gap:15px;align-items:flex-start}
+  .src .lennylogo{width:46px;height:46px;border-radius:9px;background-color:#fff;
+    border:1px solid var(--line);padding:3px}
+  .src .who{font-family:var(--serif);font-size:16px;font-weight:600;color:var(--ink);
+    display:block;margin-bottom:3px;letter-spacing:-.01em}
+  .src p{margin:0;font-size:13.5px;color:var(--muted)}
+  .src a{color:var(--accent)}
+  @media (max-width:520px){.src{flex-direction:column;gap:11px}}
+  .credit{display:inline-flex;align-items:center;gap:8px;margin-top:10px}
+  .credit .lennylogo{width:18px;height:18px;border-radius:4px;vertical-align:middle}
+  .hnote{margin-top:18px;padding:14px 16px;background:var(--clay-soft);border-radius:10px;font-size:14px}
+  .hnote b{font-weight:600;color:var(--clay)}
+  .hfoot{margin-top:16px;font-size:13px;color:var(--muted)}
+  .hfoot code{font-family:var(--mono);font-size:12px;background:var(--surface);border:1px solid var(--line);
+    border-radius:5px;padding:1px 5px}
+
+  .st .step{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--surface)}
+  .st .lbl{font-size:10.5px;text-transform:uppercase;letter-spacing:.11em;font-weight:700;
+    color:var(--faint);margin-bottom:7px}
+  .st .ask{font-family:var(--serif);font-size:18px;line-height:1.45;font-weight:600}
+  .st .before{background:var(--sunk)}
+  .st .before .ask{color:var(--muted)}
+  .st .after{border-color:var(--accent);background:var(--accent-soft)}
+  .st .after .lbl{color:var(--accent)}
+  .arrow{text-align:center;color:var(--faint);font-size:19px;line-height:1;margin:9px 0}
+  .panelq{border-left:2px solid var(--clay);padding:2px 0 2px 15px;margin:13px 0;font-size:14.5px}
+  .panelq .who{display:block;font-size:12px;color:var(--clay);font-weight:600;margin-top:4px}
+  .point{margin-top:20px;padding:16px 18px;background:var(--sage-soft);border-radius:12px;font-size:15.5px}
+  .point.warm{background:var(--clay-soft)}
+  .point b{font-weight:600}
+
+  .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+  .btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:10px 16px;
+    font-size:14px;font-weight:600;text-decoration:none;border:1px solid var(--line);
+    background:var(--surface);color:var(--ink);transition:.15s}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn.primary:hover{opacity:.9;color:#fff}
+  .btn .sz{font-weight:400;opacity:.65;font-size:12px}
+
+  .grab{margin:56px 0 0;padding:32px;border:1px solid var(--line);border-radius:14px;
+    background:var(--sunk);text-align:center}
+  .grab h3{font-family:var(--serif);font-size:24px;text-transform:none;letter-spacing:-.01em;
+    color:var(--ink);margin:0 0 8px;font-weight:600}
+  .grab p{color:var(--muted);font-size:15px;margin:0 auto 20px;max-width:50ch}
+  .grab .acts{justify-content:center;margin-top:0}
+  .howto{font-size:13px;color:var(--faint);margin-top:16px}
+  .howto code{font-family:var(--mono);background:var(--surface);border:1px solid var(--line);
+    border-radius:5px;padding:1px 6px;font-size:12px}
+
+  .system{margin:58px 0 0;padding-top:34px;border-top:1px solid var(--line)}
+  .system h2{font-family:var(--serif);font-size:30px;line-height:1.2;letter-spacing:-.018em;
+    font-weight:600;margin:8px 0 12px;max-width:20ch}
+  .system > p{font-size:16px;color:var(--muted);max-width:62ch;margin:0}
+  .system-list{margin-top:24px;border-top:1px solid var(--line)}
+  .system-row{display:grid;grid-template-columns:190px 1fr;gap:24px;padding:14px 0;
+    border-bottom:1px solid var(--line)}
+  .system-row b{font-size:14px}
+  .system-row span{font-size:14px;color:var(--muted)}
+  .teamline{margin-top:20px!important;color:var(--ink)!important;font-size:14.5px!important}
+  @media (max-width:620px){.system-row{grid-template-columns:1fr;gap:3px}}
+
+  footer{margin-top:56px;padding:26px 0 70px;border-top:1px solid var(--line);
+    text-align:center;color:var(--faint);font-size:13px}
+  footer p{max-width:56ch;margin:7px auto 0}
+</style>
+</head>
+<body>
+
+<div class="bar"><div class="wrap">
+  <div class="mark">AI at Work</div>
+  <nav class="nav">
+    <a href="#grab">Downloads</a>
+    <button class="theme" id="themeBtn" aria-label="Toggle theme">◐</button>
+  </nav>
+</div></div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">A practical operating model for product teams</div>
+    <h1>Three AI workflows for better product decisions</h1>
+    <p class="lede">Together they form one loop: challenge the bet before committing, make the roadmap tangible enough to align around, then learn from what the team and the work record show. <b>AI prepares the work. People make the calls.</b></p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Workflows">
+    <button class="tab" role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true">
+      <div class="n">01 — IDEATE</div>
+      <div class="t">Napkin → Narrative</div>
+      <div class="d">Challenge the bet before the team commits.</div>
+    </button>
+    <button class="tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false">
+      <div class="n">02 — ALIGN</div>
+      <div class="t">The Playable Roadmap</div>
+      <div class="d">Make the roadmap concrete enough to debate.</div>
+    </button>
+    <button class="tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false">
+      <div class="n">03 — DELIVER</div>
+      <div class="t">Team Pulse</div>
+      <div class="d">Use two sources to diagnose the delivery system.</div>
+    </button>
+  </div>
+
+  <div class="loop" aria-label="The operating loop">
+    <span>Challenge the decision</span><i>→</i>
+    <span>Align on what changes</span><i>→</i>
+    <span>Learn from delivery</span>
+  </div>
+
+  <!-- ============ panel 0 ============ -->
+  <section class="panel" id="panel-0" role="tabpanel" aria-labelledby="tab-0" tabindex="0">
+    <div class="alt">Outcome · from opinion to a decision with a test</div>
+    <p class="what">Turns rough notes into a strategy document, then tests its weakest claims against positions retrieved from <b>Lenny Rachitsky’s newsletter and podcast archive.</b> The team sees the assumptions, the counterargument, and the evidence that would change the call.</p>
+    <div class="workshare">
+      <div><b>AI prepares</b><span>Questions, a draft, and sourced counterarguments.</span></div>
+      <div><b>People decide</b><span>The bet, the evidence, and what would change the call.</span></div>
+    </div>
+
+    <h3>How it works · six phases</h3>
+    <p class="phase-note">The examples below zoom in on the two points where the workflow changes the decision: the questions before drafting and the challenge after.</p>
+    <ol class="phases">
+      <li><b>Intake</b> — rough notes, context, and the decision the document must make.</li>
+      <li><b>Clarify</b> — four to six questions that could change the document.</li>
+      <li><b>Draft</b> — choose a one-pager or narrative and explain the choice.</li>
+      <li><b>Challenge</b> — ask again about the draft’s weakest claims.</li>
+      <li><b>Stress test</b> — retrieve documented positions that defend and attack the decision.</li>
+      <li><b>Revise + deliver</b> — change the call where needed and show what changed.</li>
+    </ol>
+
+    <h3>Before the draft — ask what could change it</h3>
+    <div class="io">
+      <div class="cap">Input · raw notes, thinking out loud</div>
+      <pre>notes from the offsite + my own head. need to turn this into
+a POV doc that sets our distribution strategy for next year.
+
+- 3 platform integrations live, 2 more in build. each took ~5 months.
+- BD keeps landing new platform logos. pipeline looks incredible on a slide.
+- but attach is soft. ~11% of eligible businesses on Platform A actually
+  switch payments on. we modeled 30%+.
+- every vertical wants something different — field services wants deposits
+  and progress billing, healthcare wants payment plans + eligibility,
+  restaurants want tips and fast payout
+- eng lead: "we're building a different product per platform and
+  calling it one product"
+- competitor went deep on ONE vertical, ~60% attach, now expanding out
+- our whole exec narrative has been "distribution is everything,
+  get into every platform"
+- I have been the loudest voice for breadth. genuinely not sure
+  I'm right anymore.
+
+GOAL: a POV doc that sets distribution strategy for next year. I need to
+decide, and I need to be able to defend the decision to my team.</pre>
+    </div>
+    <div class="io">
+      <div class="cap">It refuses to draft — and asks</div>
+      <div class="qa">
+        <p>What does this document commit us to: next year’s integration roadmap, the way the team is organized, or both?</p>
+        <p>Is the 11% a discovery problem, a workflow problem, or a segment problem? What evidence do we have?</p>
+        <p>What evidence would prove breadth right? Write that test into the document.</p>
+        <p>Who will read this: your team or leadership? The answer determines how much of your own doubt belongs on the page.</p>
+        <p>Is “a different product per platform” an engineering complaint, or evidence you have dismissed?</p>
+      </div>
+    </div>
+
+    <!-- ===== sidebar: under the hood ===== -->
+    <details class="hood">
+      <summary>Optional depth · how the panel finds real disagreement</summary>
+      <div class="hood-inner">
+      <div class="hood-tag">Evidence engine</div>
+      <h4>The panel retrieves documented positions from a structured archive.</h4>
+      <p class="sub">Ask a model to “pretend to be product experts” and it returns the usual advice in different voices. This pipeline retrieves specific positions and disagreements from source material.</p>
+
+      <div class="src">
+        <span class="lennylogo" role="img" aria-label="Lenny's Newsletter logo"></span>
+        <div>
+          <span class="who">Source — Lenny's Newsletter &amp; Lenny's Podcast</span>
+          <p>The corpus comes from the newsletter and podcast archive <b>Lenny Rachitsky</b> released for subscribers at <a href="https://www.lennysdata.com" target="_blank" rel="noopener">lennysdata.com</a>. This pipeline analyzed 624 distinct posts and episodes. Content © Lenny Rachitsky, used under its personal, non-commercial terms. This demo includes derived analysis — frameworks, positions, and disagreements — but none of the source files.</p>
+        </div>
+      </div>
+
+      <div class="pipe">
+        <span>624 posts &amp; episodes</span><i>→</i>
+        <span class="hot">Pass 1 · Sonnet</span><i>→</i>
+        <span class="hot">Pass 2 · Opus</span><i>→</i>
+        <span>Aggregations</span><i>→</i>
+        <span>Embeddings</span><i>→</i>
+        <span>Debate</span>
+      </div>
+
+      <div class="hgrid">
+        <div class="hcard">
+          <div class="tagm">PASS 1 — BREADTH</div>
+          <b>Per-episode structured analysis</b>
+          <span>Claude Sonnet reads all 624 posts and episodes and extracts frameworks, counterpoints, positions, and evidence as structured JSON. The Batch API costs about half as much, resumes cleanly, and runs for hours.</span>
+        </div>
+        <div class="hcard">
+          <div class="tagm">PASS 2 — DEPTH</div>
+          <b>Cross-corpus theme synthesis</b>
+          <span>Claude Opus reads across the corpus and finds patterns no single source contains: 10 product-strategy themes, 10 framework families, 15 contrarian threads, and stage playbooks.</span>
+        </div>
+      </div>
+
+      <p class="sub" style="margin-top:18px">Sonnet handles volume. Opus handles judgment.</p>
+
+      <h3 style="margin:22px 0 10px">What comes out — 15,669 typed chunks</h3>
+      <div class="bars">
+        <div class="bar-row"><span class="lb">takeaway</span><span class="tr"><span class="fl" style="width:100%"></span></span><span class="vv">4,657</span></div>
+        <div class="bar-row"><span class="lb">contrarian</span><span class="tr"><span class="fl" style="width:54%"></span></span><span class="vv">2,526</span></div>
+        <div class="bar-row"><span class="lb">framework</span><span class="tr"><span class="fl" style="width:44%"></span></span><span class="vv">2,056</span></div>
+        <div class="bar-row"><span class="lb">strategy</span><span class="tr"><span class="fl" style="width:36%"></span></span><span class="vv">1,654</span></div>
+        <div class="bar-row"><span class="lb">leadership</span><span class="tr"><span class="fl" style="width:34%"></span></span><span class="vv">1,602</span></div>
+        <div class="bar-row"><span class="lb">company_building</span><span class="tr"><span class="fl" style="width:27%"></span></span><span class="vv">1,277</span></div>
+        <div class="bar-row"><span class="lb">growth</span><span class="tr"><span class="fl" style="width:27%"></span></span><span class="vv">1,261</span></div>
+        <div class="bar-row"><span class="lb">design</span><span class="tr"><span class="fl" style="width:14%"></span></span><span class="vv">636</span></div>
+      </div>
+      <p class="sub" style="margin-top:12px">Typed chunks make retrieval precise. A challenge query searches <code style="font-family:var(--mono);font-size:12px">contrarian</code> and <code style="font-family:var(--mono);font-size:12px">framework</code> chunks instead of the whole archive.</p>
+
+      <div class="hgrid" style="margin-top:18px">
+        <div class="hcard"><b>Guest profiles</b><span>345 operators, each with their frameworks, contrarian views and evidence quotes.</span></div>
+        <div class="hcard"><b>Topic index</b><span>Topic → people who have taken a documented position.</span></div>
+      </div>
+
+      <div class="hnote"><b>4,367 disagreements are already mapped.</b> The pipeline pairs guests who take opposing positions on the same topic. It then chooses a panel for useful tension, so one person can defend the strategy while another attacks it.</div>
+
+      <h3 style="margin:22px 0 10px">At runtime</h3>
+      <p class="sub">Choose one of <b>five modes</b> — Product Review, Academic Debate, Exec/Board Review, Dinner Party, or The Roast — and one of <b>five heat levels</b>, from Measured to Scorching. Together they determine how the argument runs and whether the output is a Decision Summary, Synthesis, Board Memo, or Damage Report. The example below uses Product Review at heat 4.</p>
+
+      <div class="hfoot">The full build retrieves with Voyage AI embeddings. The portable build uses static, grep-able indexes and runs offline on a work laptop.</div>
+      </div>
+    </details>
+
+    <h3>After the draft — let the panel argue with it</h3>
+    <div class="st">
+      <div class="step before">
+        <div class="lbl">The position · draft v1</div>
+        <div class="ask">“Distribution is the whole game — the provider integrated everywhere wins by default. Double the integration team, ship six new platform partners next year, and treat attach rate as a follow-on optimization problem once we have the footprint.”</div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step">
+        <div class="lbl">What the panel said</div>
+        <div class="panelq">You've described <em>multiple audiences with one use case each</em>, not one audience with many. That's the hard version of a horizontal product, not the winnable one. And supporting customers outside your ICP feels like growth — it's the thing that most reliably prevents product-market fit.
+          <span class="who">— Jake Fuentes · ICP Specificity &amp; Horizontal Product Success Criteria</span></div>
+        <div class="panelq">I'll defend it partway: going broad early <em>can</em> be right when integration is genuinely the customer's problem. But if you're soft inside the platforms you've already launched, integration was never the constraint — the workflow was. Make it falsifiable and I'd back it.
+          <span class="who">— Dharmesh Shah · High Conviction, Low Consensus Bets</span></div>
+        <div class="panelq">Strategy is an integrated set of choices. “Integrate with everyone” isn't a choice — it's the deferral of one. You're optimizing to be available rather than to be good.
+          <span class="who">— Annie Pearl · Playing to Win</span></div>
+        <div class="panelq">Who is accountable for attach? BD is paid for signed platforms. Nobody owns whether businesses switch payments on. You'll get exactly what you staffed for: more logos, flat attach.
+          <span class="who">— Elena Verna · Growth Model Framework</span></div>
+      </div>
+      <div class="arrow">↓</div>
+      <div class="step after">
+        <div class="lbl">The position · draft v2</div>
+        <div class="ask">“Go deep on two verticals until we hit 40% attach in one — <em>unless</em> the 11% turns out to be a discovery problem rather than a workflow problem, in which case breadth is right and we should go faster. That conditional is the strategy. We can answer it in a quarter.”</div>
+      </div>
+    </div>
+
+    <div class="point"><b>The output is a different decision.</b> v1 is a conviction with no test. v2 names the evidence that will settle it and commits to acting either way. Senior review can begin with the real assumption instead of finding it from scratch.</div>
+
+    <div class="acts">
+      <a class="btn primary" href="/downloads/napkin-to-narrative.zip" download>↓ Download skill <span class="sz">+ worked example</span></a>
+      <a class="btn" href="/downloads/panel-output.md" download>↓ Read the full panel <span class="sz">.md</span></a>
+    </div>
+  </section>
+
+  <!-- ============ panel 1 ============ -->
+  <section class="panel" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0" hidden>
+    <div class="alt">Outcome · from roadmap language to a shared picture of the product</div>
+    <p class="what">Turns a stage outline into one clickable page. Strategy stays on the left and the product stays on the right. Advance a stage and both change, so product, design, engineering, and data partners respond to the same version.</p>
+    <div class="workshare">
+      <div><b>AI prepares</b><span>A clickable roadmap that connects each stage to the product.</span></div>
+      <div><b>People decide</b><span>The customer experience, capability order, controls, and measures.</span></div>
+    </div>
+
+    <h3>Example — embedded business payments</h3>
+    <div class="io">
+      <div class="cap">Input · a stage outline</div>
+      <pre>strategy: embedded payments for small businesses
+stages:
+  crawl — accept a card payment inside the software
+  walk  — saved methods, autopay, instant payout
+  run   — balance, working capital, spend card
+constant: the business never leaves the tool it
+          already runs its day in</pre>
+    </div>
+    <div class="io">
+      <div class="cap">Output · one self-contained page</div>
+      <div class="qa" style="font-size:15px">
+        Click Crawl, Walk, or Run. Watch the business move from mailed checks to
+        autopay to managing cash inside the platform. The capability stack grows
+        with each stage.
+        <div class="acts" style="margin-top:16px">
+          <a class="btn primary" href="/playable-roadmap-sample.html" target="_blank" rel="noopener">▶ Open the live sample</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="point"><b>The room leaves with one shared picture:</b> what the customer gets, what the team must build next, which controls cannot slip, and how each stage will be measured.</div>
+    <div class="point warm"><b>Safe to show at work:</b> it is one HTML file with no server, publishing step, or external calls. Open it locally and share your screen.</div>
+
+    <div class="acts">
+      <a class="btn primary" href="/downloads/playable-roadmap.zip" download>↓ Download skill <span class="sz">+ sample</span></a>
+    </div>
+  </section>
+
+  <!-- ============ panel 2 ============ -->
+  <section class="panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+    <div class="alt">Outcome · from delivery metrics to a diagnosis the team can act on</div>
+    <p class="what">Team Pulse compares two sources: what people report in an <b>anonymous team interview</b> and what the <b>work record</b> shows. Agreement builds confidence. Gaps expose problems the team has learned to work around.</p>
+    <div class="workshare">
+      <div><b>AI prepares</b><span>Themes, evidence, and gaps across the two sources.</span></div>
+      <div><b>People decide</b><span>Which system problem to fix and how to measure recovery.</span></div>
+    </div>
+
+    <h3>How it works</h3>
+    <ol class="phases">
+      <li><b>Ask the team</b> — anonymously and in aggregate. Ask about pace, clarity, risk, lost time, failures, and outside dependencies.</li>
+      <li><b>Interview the leader</b> — what decision this drives, and what you’re afraid it will show.</li>
+      <li><b>Read the record</b> — points, cycle time, ticket descriptions, comments, reopen reasons, and board transfers.</li>
+      <li><b>Derive the themes</b> — group what people wrote into problems no Jira field captures. Keep the evidence and estimate the cost.</li>
+      <li><b>Reconcile</b> — mark each finding as an agreement or a gap. Lead with the gaps.</li>
+      <li><b>Deliver</b> — rank the system fixes, attach the evidence, and set measures to check again.</li>
+    </ol>
+
+    <h3>What ticket fields miss</h3>
+    <p class="what">Counts show 58 reopened tickets. The text shows nine reopens from one retry contract, 34 tickets blocked by an unlabelled partner sandbox, and 22 bouncing across an unowned boundary. Those problems live in descriptions and comments, not Jira fields.</p>
+
+    <div class="io">
+      <div class="cap">Output · the gap that matters</div>
+      <pre>THE TEAM SAID     ownership clarity 3.3/5 — their 4th concern
+THE TICKETS SHOW  boundary confusion is the 2nd biggest
+                  cost on the board, ~14 days per 6 sprints
+
+→ the team is under-reporting the thing costing it most</pre>
+    </div>
+    <div class="qa" style="font-size:15px;padding:0;margin-top:16px">
+      The sample dashboard shows the pulse and ticket record side by side. Open a theme to read the ticket text behind it.
+      <div class="acts" style="margin-top:16px">
+        <a class="btn primary" href="/team-pulse-dashboard.html" target="_blank" rel="noopener">▶ Open the live dashboard</a>
+      </div>
+    </div>
+
+    <div class="point"><b>The team can act on a cause, not a mood.</b> The recommendation stays attached to the interview and ticket evidence that produced it.</div>
+    <div class="point warm"><b>This measures the team and the system.</b> It never names, ranks, or scores individuals, and the pulse is reported only in aggregate. Use it to evaluate one person and the answers become less honest. The result becomes less useful.</div>
+
+    <div class="acts">
+      <a class="btn primary" href="/downloads/team-pulse.zip" download>↓ Download skill <span class="sz">+ dashboard</span></a>
+    </div>
+  </section>
+
+  <section class="system" aria-labelledby="system-title">
+    <div class="eyebrow">The broader team pattern</div>
+    <h2 id="system-title">Make the useful work repeatable.</h2>
+    <p>Each example turns a useful AI interaction into an operating practice the team can teach, inspect, adapt, and improve.</p>
+    <div class="system-list">
+      <div class="system-row"><b>Start with a decision</b><span>Name the choice, audience, and consequence before asking the AI to produce anything.</span></div>
+      <div class="system-row"><b>Bring trusted context</b><span>Use source material, team input, and work data instead of relying on a model’s general memory.</span></div>
+      <div class="system-row"><b>Make the work inspectable</b><span>Show the questions, evidence, assumptions, and tradeoffs behind the output.</span></div>
+      <div class="system-row"><b>Keep human ownership clear</b><span>AI prepares and synthesizes. People validate the evidence, choose the tradeoff, and own the action.</span></div>
+    </div>
+    <p class="teamline"><b>Across the team:</b> product frames the decision; design makes it tangible; engineering tests feasibility and controls; data defines the evidence; leaders own the tradeoff.</p>
+  </section>
+
+  <!-- ============ grab ============ -->
+  <div class="grab" id="grab">
+    <h3>Take the whole set</h3>
+    <p>Three reusable AI playbooks, the examples, and the brief. The brief explains how to present each workflow, when to run it live, and how to answer pushback.</p>
+    <div class="acts">
+      <a class="btn primary" href="/downloads/ai-workflows-skills.zip" download>↓ Everything <span class="sz">.zip</span></a>
+      <a class="btn" href="/downloads/DEMO-BRIEF.md" download>↓ The brief <span class="sz">.md</span></a>
+    </div>
+    <div class="howto">A “skill” is a reusable instruction set for the AI — the playbook behind the example, not a saved chat. Adapt each <code>SKILL.md</code> to your approved tools.</div>
+  </div>
+
+</div>
+
+<footer>
+  <div>Shared by link · noindex.</div>
+  <p>Every example is illustrative. None contains confidential or proprietary data.</p>
+  <p class="credit">
+    <span class="lennylogo" role="img" aria-label="Lenny's Newsletter logo"></span>
+    <span>Panel evidence comes from the <a href="https://www.lennysdata.com" target="_blank" rel="noopener">Lenny's Newsletter &amp; Podcast archive</a> — © Lenny Rachitsky, used under its personal, non-commercial terms. Not affiliated with or endorsed by Lenny's Newsletter.</span>
+  </p>
+</footer>
+
+<script>
+(function(){
+  var SLUGS = ["ideate","align","deliver"];
+  var tabs = [].slice.call(document.querySelectorAll(".tab"));
+  var panels = [].slice.call(document.querySelectorAll(".panel"));
+
+  function select(i, focus){
+    tabs.forEach(function(t,n){ t.setAttribute("aria-selected", n===i ? "true" : "false"); });
+    panels.forEach(function(p,n){ if(n===i){ p.removeAttribute("hidden"); } else { p.setAttribute("hidden",""); } });
+    if(focus) tabs[i].focus();
+    if(history.replaceState) history.replaceState(null,"","#"+SLUGS[i]);
+  }
+
+  tabs.forEach(function(t,i){
+    t.addEventListener("click", function(){ select(i); });
+    t.addEventListener("keydown", function(e){
+      var d = e.key==="ArrowRight" ? 1 : e.key==="ArrowLeft" ? -1 : 0;
+      if(d){ e.preventDefault(); select((i+d+tabs.length)%tabs.length, true); }
+    });
+  });
+
+  var start = SLUGS.indexOf((location.hash||"").replace("#",""));
+  if(start > -1) select(start);
+
+  document.getElementById("themeBtn").onclick = function(){
+    var r = document.documentElement;
+    var isDark = r.getAttribute("data-theme") === "dark" ||
+      (!r.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    r.setAttribute("data-theme", isDark ? "light" : "dark");
+  };
+})();
+</script>
+</body>
+</html>
